@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en" class=""><head><script>window.livecodes = window.livecodes || {};</script><title>Untitled Project</title><meta name="title" content="Untitled Project"><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0"><link rel="stylesheet" href="./style.css"><script src="https://cdn.jsdelivr.net/npm/es-module-shims@1.10.0/dist/es-module-shims.js" async=""></script><script type="importmap">{
+  "imports": {}
+}</script></head><body>
+
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Navrose Stitching Point - Customer Portal</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: sans-serif; background-color: #f3f4f6; }
+        .container { max-width: 800px; margin: 40px auto; padding: 20px; }
+        .card { background-color: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1); }
+        .card h2 { font-size: 1.5rem; font-weight: bold; margin-bottom: 15px; }
+        .nav-tabs { display: flex; justify-content: center; margin-bottom: 20px; }
+        .nav-tab { padding: 12px 20px; cursor: pointer; border-bottom: 2px solid transparent; transition: border-color 0.2s; }
+        .nav-tab.active { border-color: #3b82f6; font-weight: bold; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        input, textarea, select {
+            border: 1px solid #d1d5db; padding: 10px; border-radius: 8px; width: 100%; box-sizing: border-box;
+            margin-bottom: 15px;
+        }
+        button {
+            background-color: #3b82f6; color: white; padding: 12px; border-radius: 8px; width: 100%;
+            cursor: pointer;
+        }
+        .status-badge {
+            display: inline-block; padding: 4px 10px; border-radius: 12px; font-weight: bold; font-size: 0.8em;
+        }
+        .status-pending { background-color: #fef3c7; color: #d97706; }
+        .status-completed { background-color: #d1fae5; color: #065f46; }
+        .garment-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+        .garment-card {
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            overflow: hidden;
+            text-align: center;
+        }
+        .garment-card img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+        }
+    </style>
+
+
+
+    <div class="container">
+        <div class="card text-center mb-6">
+            <h1 class="text-2xl font-bold">Navrose Stitching Point</h1>
+            <p class="text-gray-600 mt-2">Welcome! Manage your orders, payments, and appointments here.</p>
+        </div>
+
+        <div class="nav-tabs">
+            <div class="nav-tab active" data-tab="payments">
+                <i class="fas fa-receipt mr-2"></i> Payments
+            </div>
+            <div class="nav-tab" data-tab="appointments">
+                <i class="fas fa-calendar-alt mr-2"></i> Appointments
+            </div>
+            <div class="nav-tab" data-tab="track-order">
+                <i class="fas fa-box mr-2"></i> Track Order
+            </div>
+            <div class="nav-tab" data-tab="shop">
+                <i class="fas fa-tshirt mr-2"></i> Shop
+            </div>
+            <div class="nav-tab" data-tab="chat">
+                <i class="fas fa-comment-dots mr-2"></i> Chat
+            </div>
+        </div>
+
+        <div id="payments" class="tab-content active card">
+            <h2>View Your Payments</h2>
+            <p class="text-gray-600 mb-4">Enter your Mobile Number to see your payment history and balance.</p>
+            <form id="payments-form">
+                <input type="tel" id="payments-mobile-no" placeholder="Enter Mobile Number" required="">
+                <button type="submit">View Ledger</button>
+            </form>
+            <div id="payments-status" class="mt-4 text-center"></div>
+            <div id="ledger-details" class="mt-4"></div>
+        </div>
+
+        <div id="appointments" class="tab-content card">
+            <h2>Book an Appointment</h2>
+            <p class="text-gray-600 mb-4">Need to meet us? Book a time that works for you.</p>
+            <form id="appointment-form">
+                <input type="text" id="appointment-name" placeholder="Your Name" required="">
+                <input type="tel" id="appointment-mobile" placeholder="Your Mobile Number" required="">
+                <input type="date" id="appointment-date" required="">
+                <input type="time" id="appointment-time" required="">
+                <textarea id="appointment-notes" placeholder="Notes (e.g., measurements, design discussion)"></textarea>
+                <button type="submit">Submit Appointment Request</button>
+            </form>
+            <div id="appointment-status" class="mt-4 text-center"></div>
+        </div>
+
+        <div id="track-order" class="tab-content card">
+            <h2>Track Your Order</h2>
+            <p class="text-gray-600 mb-4">Enter your Mobile Number to see the status of your items.</p>
+            <form id="track-order-form">
+                <input type="tel" id="track-order-mobile-no" placeholder="Enter Mobile Number" required="">
+                <button type="submit">Track Order</button>
+            </form>
+            <div id="track-order-status" class="mt-4 text-center"></div>
+            <div id="order-details" class="mt-4"></div>
+        </div>
+
+        <div id="shop" class="tab-content card">
+            <div id="flash-sale-alert" class="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 mb-4" role="alert" style="display: none;">
+                <p class="font-bold">Flash Sale!</p>
+                <p>Get <span id="flash-sale-percent-display"></span>% off on all items!</p>
+            </div>
+            <h2>Ready-made Garments</h2>
+            <div id="garments-shop-container" class="garment-grid">
+                <p class="text-center text-gray-500 col-span-full">Loading garments...</p>
+            </div>
+            <div id="cart-container" class="mt-8 p-4 border rounded-lg" style="display: none;">
+                <h3 class="text-xl font-bold mb-4">Your Cart (<span id="cart-count">0</span> items)</h3>
+                <div id="cart-items"></div>
+                <div class="mt-4 font-bold text-lg">Total: ₹<span id="cart-total">0.00</span></div>
+                <button id="place-order-btn" class="bg-green-500 mt-4">Place Order</button>
+                <div id="shop-status" class="mt-2 text-center"></div>
+            </div>
+        </div>
+
+        <div id="chat" class="tab-content card">
+            <h2>Send a Message</h2>
+            <p class="text-gray-600 mb-4">Have a question? Send us a message directly.</p>
+            <form id="chat-form">
+                <input type="text" id="chat-name" placeholder="Your Name" required="">
+                <input type="tel" id="chat-mobile" placeholder="Your Mobile Number" required="">
+                <textarea id="chat-message" placeholder="Your message..." rows="4" required=""></textarea>
+                <button type="submit">Send Message</button>
+            </form>
+            <div id="chat-status" class="mt-4 text-center"></div>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyDSY4IQPsBKVF8Zx1wQQxhtwrhrtWSyB64",
+            authDomain: "tailor-manager-b630c.firebaseapp.com",
+            projectId: "tailor-manager-b630c",
+            storageBucket: "tailor-manager-b630c.firebasestorage.app",
+            messagingSenderId: "175667998044",
+            appId: "1:175667998044:web:042f6c6abb00f89a036599"
+        };
+        
+        if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+        } else {
+            console.log("Firebase app already initialized.");
+        }
+        
+        const db = firebase.firestore();
+        let flashSale = { active: false, discountPercent: 0 };
+        let shoppingCart = [];
+
+        const navTabs = document.querySelectorAll('.nav-tab');
+        const tabContents = document.querySelectorAll('.tab-content');
+
+        navTabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                navTabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                tabContents.forEach(content => {
+                    content.classList.remove('active');
+                    if (content.id === tab.getAttribute('data-tab')) {
+                        content.classList.add('active');
+                    }
+                });
+            });
+        });
+        
+        // =========================================================================
+        // FIX: FETCH ORDERS BY CUSTOMER MOBILE NUMBER
+        // =========================================================================
+        async function fetchOrders(mobileNumber) {
+            try {
+                // Use .where() to find documents that match the customerMobile field
+                const snapshot = await db.collection('orders').where('customerMobile', '==', mobileNumber).get();
+                if (!snapshot.empty) {
+                    // Return the first order found with that mobile number
+                    const doc = snapshot.docs[0];
+                    return { id: doc.id, data: doc.data() };
+                }
+                return null;
+            } catch (error) {
+                console.error("Error fetching order:", error);
+                return null;
+            }
+        }
+        
+        // =========================================================================
+        // FIX: FETCH PAYMENTS BY CUSTOMER MOBILE NUMBER
+        // =========================================================================
+        async function fetchPayments(mobileNumber) {
+            try {
+                // Use .where() to find payments for the given customerMobile number
+                const snapshot = await db.collection('Payments').where('customerMobile', '==', mobileNumber).get();
+                return snapshot.docs.map(doc => ({ id: doc.id, data: doc.data() }));
+            } catch (error) {
+                console.error("Error fetching payments:", error);
+                return [];
+            }
+        }
+
+        // =========================================================================
+        // FIX: PAYMENTS FORM SUBMIT EVENT LISTENER
+        // =========================================================================
+        document.getElementById('payments-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const mobileNumber = document.getElementById('payments-mobile-no').value.trim();
+            const statusDiv = document.getElementById('payments-status');
+            const detailsDiv = document.getElementById('ledger-details');
+            statusDiv.textContent = 'Loading...';
+            detailsDiv.innerHTML = '';
+            
+            if (!mobileNumber) {
+                statusDiv.textContent = 'Please enter a valid Mobile Number.';
+                return;
+            }
+
+            const order = await fetchOrders(mobileNumber);
+            const payments = await fetchPayments(mobileNumber);
+            
+            if (!order) {
+                statusDiv.textContent = 'Order not found for this mobile number. Please check the number.';
+                return;
+            }
+            
+            statusDiv.textContent = '';
+            
+            const totalCharges = (order.data.items || []).reduce((sum, item) => sum + parseFloat(item.amount), 0);
+            const totalPaid = payments.reduce((sum, payment) => sum + parseFloat(payment.data.amount), 0);
+            const balanceDue = totalCharges - totalPaid;
+            
+            let html = `<div class="p-4 border rounded-lg bg-gray-50">
+                            <h3 class="font-bold text-lg mb-2">Ledger for Mobile No: ${mobileNumber}</h3>
+                            <p><strong>Total Charges:</strong> ₹${totalCharges.toFixed(2)}</p>
+                            <p><strong>Total Paid:</strong> ₹${totalPaid.toFixed(2)}</p>
+                            <p><strong>Balance Due:</strong> <span class="text-red-600">₹${balanceDue.toFixed(2)}</span></p>
+                            <div class="mt-4">
+                                <p class="font-bold">Payment History:</p>
+                                <ul class="list-disc list-inside mt-2">`;
+            
+            if (payments.length > 0) {
+                payments.forEach(payment => {
+                    const paymentStatusColor = payment.data.paymentStatus === 'Completed' ? 'text-green-600' : 'text-red-600';
+                    html += `<li>₹${(parseFloat(payment.data.amount) || 0).toFixed(2)} on ${payment.data.date} via ${payment.data.paymentMethod || 'N/A'} (<span class="${paymentStatusColor}">${payment.data.paymentStatus}</span>)</li>`;
+                });
+            } else {
+                html += `<li>No payments recorded yet.</li>`;
+            }
+
+            html += `</ul></div></div>`;
+            detailsDiv.innerHTML = html;
+        });
+
+        document.getElementById('appointment-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const form = e.target;
+            const statusDiv = document.getElementById('appointment-status');
+            statusDiv.textContent = 'Submitting request...';
+            
+            const newAppointment = {
+                name: form.elements['appointment-name'].value,
+                customerMobile: form.elements['appointment-mobile'].value, // Changed to customerMobile
+                date: form.elements['appointment-date'].value,
+                time: form.elements['appointment-time'].value,
+                notes: form.elements['appointment-notes'].value,
+                timestamp: new Date().toISOString()
+            };
+
+            try {
+                await db.collection('Appointments').add(newAppointment);
+                statusDiv.textContent = 'Appointment request submitted successfully! We will confirm soon.';
+                statusDiv.className = 'mt-4 text-green-600 text-center';
+                form.reset();
+            } catch (error) {
+                statusDiv.textContent = 'Error submitting appointment: ' + error.message;
+                statusDiv.className = 'mt-4 text-red-600 text-center';
+            }
+        });
+
+        // =========================================================================
+        // FIX: TRACK ORDER FORM SUBMIT EVENT LISTENER
+        // =========================================================================
+        document.getElementById('track-order-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const mobileNumber = document.getElementById('track-order-mobile-no').value.trim();
+            const statusDiv = document.getElementById('track-order-status');
+            const detailsDiv = document.getElementById('order-details');
+            statusDiv.textContent = 'Loading...';
+            detailsDiv.innerHTML = '';
+            
+            if (!mobileNumber) {
+                statusDiv.textContent = 'Please enter a valid Mobile Number.';
+                return;
+            }
+
+            const order = await fetchOrders(mobileNumber);
+            
+            if (!order) {
+                statusDiv.textContent = 'Order not found for this mobile number. Please check the number.';
+                return;
+            }
+            
+            statusDiv.textContent = '';
+            
+            let html = `<div class="p-4 border rounded-lg bg-gray-50">
+                            <h3 class="font-bold text-lg mb-2">Order ID: ${order.id}</h3>
+                            <p><strong>Booking Date:</strong> ${order.data.bookingDate}</p>
+                            <div class="mt-4">
+                                <p class="font-bold">Items Status:</p>
+                                <ul class="list-disc list-inside mt-2">`;
+            
+            if (order.data.items && order.data.items.length > 0) {
+                order.data.items.forEach(item => {
+                    const statusClass = item.status === 'Completed' ? 'status-completed' : 'status-pending';
+                    html += `<li>${item.name} - <span class="status-badge ${statusClass}">${item.status}</span></li>`;
+                    if (item.handoverStatus) {
+                        const handoverClass = item.handoverStatus === 'Handed Over' ? 'status-completed' : 'status-pending';
+                         html += `<ul class="ml-4 list-none"><li>Handover Status: <span class="status-badge ${handoverClass}">${item.handoverStatus}</span></li></ul>`;
+                    }
+                });
+            } else {
+                html += `<li>No items found for this order.</li>`;
+            }
+
+            html += `</ul></div></div>`;
+            detailsDiv.innerHTML = html;
+        });
+
+        document.getElementById('chat-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const form = e.target;
+            const statusDiv = document.getElementById('chat-status');
+            statusDiv.textContent = 'Sending message...';
+            
+            const newMessage = {
+                name: form.elements['chat-name'].value,
+                customerMobile: form.elements['chat-mobile'].value, // Changed to customerMobile
+                content: form.elements['chat-message'].value,
+                timestamp: new Date().toISOString()
+            };
+
+            try {
+                await db.collection('Messages').add(newMessage);
+                statusDiv.textContent = 'Message sent successfully! We will get back to you soon.';
+                statusDiv.className = 'mt-4 text-green-600 text-center';
+                form.reset();
+            } catch (error) {
+                statusDiv.textContent = 'Error sending message: ' + error.message;
+                statusDiv.className = 'mt-4 text-red-600 text-center';
+            }
+        });
+
+        // Garments Shop Logic
+        async function fetchGarmentsForShop() {
+            const container = document.getElementById('garments-shop-container');
+            const flashSaleAlert = document.getElementById('flash-sale-alert');
+            container.innerHTML = `<p class="text-center text-gray-500 col-span-full">Loading garments...</p>`;
+            try {
+                const snapshot = await db.collection('Garments').get();
+                const garments = snapshot.docs.map(doc => ({ id: doc.id, data: doc.data() }));
+
+                const salesDoc = await db.collection('Sales').doc('flashSale').get();
+                if (salesDoc.exists && salesDoc.data().active) {
+                    flashSale = salesDoc.data();
+                    flashSaleAlert.style.display = 'block';
+                    document.getElementById('flash-sale-percent-display').textContent = flashSale.discountPercent;
+                } else {
+                    flashSale.active = false;
+                    flashSaleAlert.style.display = 'none';
+                }
+
+                if (garments.length === 0) {
+                    container.innerHTML = `<p class="text-center text-gray-500 col-span-full">No garments available for sale yet.</p>`;
+                    return;
+                }
+
+                let html = ``;
+                garments.forEach(garment => {
+                    let finalPrice = garment.data.offerPrice || garment.data.price;
+                    let originalPrice = garment.data.price;
+                    let displayPrice = `₹${originalPrice.toFixed(2)}`;
+                    let displayOfferPrice = '';
+
+                    if (garment.data.offerPrice) {
+                        displayOfferPrice = `₹${garment.data.offerPrice.toFixed(2)}`;
+                        displayPrice = ` <span class="text-gray-500 line-through">₹${originalPrice.toFixed(2)}</span>`;
+                    }
+                    
+                    if (flashSale.active) {
+                        const salePrice = originalPrice - (originalPrice * flashSale.discountPercent / 100);
+                        displayOfferPrice = `₹${salePrice.toFixed(2)}`;
+                        displayPrice = `<span class="text-gray-500 line-through">₹${originalPrice.toFixed(2)}</span>`;
+                    }
+
+                    const finalDisplayPrice = displayOfferPrice + displayPrice;
+                    
+                    html += `
+                        <div class="garment-card">
+                            <img src="${garment.data.photoURL}" alt="${garment.data.name}">
+                            <div class="p-2">
+                                <h3 class="font-bold text-lg">${garment.data.name}</h3>
+                                <p class="mt-1 text-xl text-red-600 font-bold">${finalDisplayPrice}</p>
+                                <button onclick="addToCart('${garment.id}', '${garment.data.name}', ${finalPrice})" class="bg-green-500 text-white py-2 px-4 rounded-md mt-2 w-full"><i class="fas fa-cart-plus"></i> Add to Cart</button>
+                            </div>
+                        </div>
+                    `;
+                });
+                container.innerHTML = html;
+            } catch (error) {
+                container.innerHTML = `<p class="text-red-600 text-center col-span-full">Error loading garments.</p>`;
+                console.error("Error fetching garments:", error);
+            }
+        }
+        
+        function addToCart(id, name, price) {
+            const existingItem = shoppingCart.find(item => item.id === id);
+            if (existingItem) {
+                existingItem.quantity++;
+            } else {
+                shoppingCart.push({ id, name, price, quantity: 1 });
+            }
+            updateCartDisplay();
+            alert(`${name} added to cart!`);
+        }
+
+        function updateCartDisplay() {
+            const cartContainer = document.getElementById('cart-container');
+            const cartCountSpan = document.getElementById('cart-count');
+            const cartItemsDiv = document.getElementById('cart-items');
+            const cartTotalSpan = document.getElementById('cart-total');
+            
+            if (shoppingCart.length > 0) {
+                cartContainer.style.display = 'block';
+            } else {
+                cartContainer.style.display = 'none';
+            }
+
+            cartCountSpan.textContent = shoppingCart.length;
+            
+            let itemsHtml = '';
+            let total = 0;
+            shoppingCart.forEach(item => {
+                itemsHtml += `
+                    <div class="flex justify-between items-center mb-2">
+                        <span>${item.name} x ${item.quantity}</span>
+                        <span>₹${(item.price * item.quantity).toFixed(2)}</span>
+                    </div>
+                `;
+                total += item.price * item.quantity;
+            });
+            cartItemsDiv.innerHTML = itemsHtml;
+            cartTotalSpan.textContent = total.toFixed(2);
+        }
+
+        document.getElementById('place-order-btn').addEventListener('click', async () => {
+            const shopStatusDiv = document.getElementById('shop-status');
+            shopStatusDiv.textContent = 'Placing order...';
+            
+            const orderDetails = {
+                items: shoppingCart,
+                totalAmount: shoppingCart.reduce((sum, item) => sum + item.price * item.quantity, 0),
+                timestamp: new Date().toISOString()
+            };
+            
+            try {
+                // Here you would get customer details like name and mobile, perhaps from a form
+                // For this example, we'll assume they're already known or entered in a modal
+                const customerName = prompt("Please enter your name:");
+                const customerMobile = prompt("Please enter your mobile number:");
+                if (!customerName || !customerMobile) {
+                    shopStatusDiv.textContent = 'Order cancelled. Please provide your details.';
+                    return;
+                }
+
+                await db.collection('ShopOrders').add({
+                    customerName,
+                    customerMobile,
+                    ...orderDetails,
+                    status: 'Pending'
+                });
+                
+                shopStatusDiv.textContent = 'Order placed successfully! You will be notified when it is ready for pickup.';
+                shoppingCart = [];
+                updateCartDisplay();
+            } catch (error) {
+                shopStatusDiv.textContent = 'Error placing order: ' + error.message;
+                console.error("Error placing order:", error);
+            }
+        });
+
+
+        window.onload = () => {
+            fetchGarmentsForShop();
+        };
+    </script>
+
+
+<script src="./script.js"></script></body></html>
